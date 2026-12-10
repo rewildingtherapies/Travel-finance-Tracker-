@@ -1,7 +1,7 @@
 // Offline support: the app itself is cached on install; fonts, Leaflet and map tiles
 // you've already viewed are cached as you use them.
-const VERSION = "wild-india-v8";
-const SHELL = ["./", "index.html", "app.js", "data.js", "film-data.js", "film.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const VERSION = "wild-india-v9";
+const SHELL = ["./", "index.html", "app.js", "data.js", "film-data.js", "film.js", "goa.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

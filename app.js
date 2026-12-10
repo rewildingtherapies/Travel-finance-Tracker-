@@ -437,7 +437,7 @@ function itinTrip() {
       return `<button class="over-row" data-act="openDay" data-date="${s.from}" style="--c:${s.place ? s.place.color : "var(--line)"}">
         <div class="dates">${fmtShort(s.from)}${s.to !== s.from ? `<br>– ${fmtShort(s.to)}` : ""}</div>
         <div class="seg-card"><strong>${esc(s.place ? s.place.name : "Travel")}</strong> <span class="small muted">${nights ? plural(nights, "night") : ""}</span>
-          <div class="small">${stays.map(x => `${esc(x.name)} ${statusChip(x.status)}`).join("<br>") || (s.from === state.trip.start ? "In transit from the UK" : "Flying home")}</div></div>
+          <div class="small">${stays.map(x => `${esc(x.name)} ${statusChip(x.status)}<span class="muted"> · in ${fmtShort(x.checkIn)}, out ${fmtShort(x.checkOut)}</span>`).join("<br>") || (s.from === state.trip.start ? "In transit from the UK" : "Flying home")}</div></div>
       </button>`;
     }).join("")}</div></section>`;
 }
@@ -517,10 +517,10 @@ function viewTodos() {
     return seg + `<section class="card"><div class="card-h"><div><div class="eyebrow">Accommodation</div><div style="font-family:var(--display);font-size:24px">${booked} of ${nights} nights booked</div></div></div>
       <div class="meter"><i style="width:${nights ? booked / nights * 100 : 0}%"></i></div>
       <div>${sorted.map(s => { const p = placeById(s.place); return `<button class="stay" data-act="editStay" data-id="${s.id}">
-        <span><strong>${esc(s.name)}</strong><div class="small muted">${fmtShort(s.checkIn)} – ${fmtShort(s.checkOut)} · ${plural(diffDays(s.checkIn, s.checkOut), "night")}${p ? " · " + esc(p.name) : ""}${s.ref ? " · Ref " + esc(s.ref) : ""}</div>${s.notes ? `<div class="small muted">${esc(s.notes)}</div>` : ""}</span>
+        <span><strong>${esc(s.name)}</strong><div class="small muted">Check-in ${fmtShort(s.checkIn)} · Check-out ${fmtShort(s.checkOut)} · ${plural(diffDays(s.checkIn, s.checkOut), "night")}${p ? " · " + esc(p.name) : ""}${s.ref ? " · Ref " + esc(s.ref) : ""}</div>${s.notes ? `<div class="small muted">${esc(s.notes)}</div>` : ""}</span>
         ${statusChip(s.status)}</button>`; }).join("")}</div>
       <button class="btn sec" data-act="addStay">Add a stay</button></section>
-      <div class="small muted">Flights aren't booked yet. Track them as tasks under Flights.</div>`;
+      <div class="small muted">Transport isn't booked yet. Track it as tasks under Flights &amp; transfers.</div>`;
   }
   const all = state.tasks, done = all.filter(t => t.status === "done").length;
   let list = all;
@@ -677,7 +677,8 @@ function activityForm(a, date) {
     { k: "time", label: "Start", type: "time", value: a.time, half: true }, { k: "end", label: "End", type: "time", value: a.end, half: true },
     { k: "label", label: "Or a loose time", value: a.label, placeholder: "e.g. Evening", hint: "Used when there's no start time." },
     { k: "cat", label: "Category", type: "select", options: opts(ACT_CATS, a.cat), half: true }, { k: "status", label: "Status", type: "select", options: opts(ACT_STATUS, a.status), half: true },
-    { k: "loc", label: "Location", value: a.loc }, { k: "desc", label: "Description", type: "textarea", value: a.desc, rows: 2 }, { k: "notes", label: "Notes", type: "textarea", value: a.notes, rows: 2 },
+    { k: "loc", label: "Location", value: a.loc }, { k: "desc", label: "Description", type: "textarea", value: a.desc, rows: 2 },
+    { k: "cost", label: "Estimated cost (₹)", type: "number", value: a.cost, hint: "Optional. Shows in the Goa chapter and budget plan." }, { k: "notes", label: "Notes", type: "textarea", value: a.notes, rows: 2 },
   ], onSave: v => {
     if (v.end && v.time && v.end < v.time) return "End time is before the start time.";
     if (isNew) state.activities.push({ id: uid(), done: false, ord: Date.now(), ...v }); else Object.assign(a, v);
@@ -772,6 +773,7 @@ function stayForm(s, date) {
     { k: "place", label: "Destination", type: "select", options: placeOpts(s.place) },
     { k: "checkIn", label: "Check-in", type: "date", value: s.checkIn, half: true, required: true }, { k: "checkOut", label: "Check-out", type: "date", value: s.checkOut, half: true, required: true },
     { k: "status", label: "Booking status", type: "select", options: opts(STAY_STATUS, s.status), half: true }, { k: "ref", label: "Booking reference", value: s.ref, half: true },
+    { k: "cost", label: "Estimated total cost (₹)", type: "number", value: s.cost, hint: "Optional, your own estimate. Log what you actually pay as an expense." },
     { k: "notes", label: "Notes", type: "textarea", value: s.notes, rows: 2 },
   ], onSave: v => {
     if (v.checkOut <= v.checkIn) return "Check-out must be after check-in.";
